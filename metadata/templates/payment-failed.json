@@ -1,0 +1,20 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "PAYMENT_FAILED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "payment-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "paymentId": "${{UUID}}",
+    "orderId": "${{orderId}}",
+    "customerId": "${{customerId}}",
+    "amount": "${{faker.commerce.price}}",
+    "currency": "USD",
+    "status": "FAILED",
+    "errorCode": "${{faker.helpers.arrayElement(['INSUFFICIENT_FUNDS','CARD_DECLINED','EXPIRED_CARD','PROCESSING_ERROR'])}}",
+    "errorMessage": "Payment processing failed",
+    "failedAt": "${{NOW}}",
+    "retryCount": 0
+  }
+}

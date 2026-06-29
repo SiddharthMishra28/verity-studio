@@ -1,0 +1,137 @@
+{
+  "$schema": "./flow-schema.json",
+  "$version": "1.0.0",
+  "metadata": {
+    "flowType": "full-validation",
+    "squashTestId": "SQASH-2048",
+    "squashTestCase": "TC-FULL-003: End-to-end payment processing with DB and API validation",
+    "exportedAt": "2025-06-29T11:00:00.000Z",
+    "exportedBy": "Verity Studio",
+    "tags": ["regression", "payment", "e2e", "critical"]
+  },
+  "producer": {
+    "id": "payment-producer",
+    "name": "Payment Producer",
+    "kafkaTopic": "payment-events"
+  },
+  "event": {
+    "id": "payment-processed",
+    "version": "2.1.0",
+    "category": "financial"
+  },
+  "eventTemplate": {
+    "raw": "{\n  \"eventId\": \"${{UUID}}\",\n  \"eventType\": \"PAYMENT_PROCESSED\",\n  \"timestamp\": \"${{NOW}}\",\n  \"data\": {\n    \"paymentId\": \"${{UUID}}\",\n    \"orderId\": \"${{faker.string.uuid}}\",\n    \"customerId\": \"${{faker.string.uuid}}\",\n    \"amount\": \"${{RANDOMDOUBLE:1:10000}}\",\n    \"currency\": \"EUR\",\n    \"method\": \"CREDIT_CARD\",\n    \"status\": \"COMPLETED\",\n    \"processedAt\": \"${{NOW}}\"\n  }\n}",
+    "resolvedValues": {
+      "eventId": "b2a9f8e1-4c3d-5e6f-7a8b-9c0d1e2f3a4b",
+      "eventType": "PAYMENT_PROCESSED",
+      "timestamp": "2025-06-29T11:00:00.000Z",
+      "data.paymentId": "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f90",
+      "data.orderId": "e5f6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9001",
+      "data.customerId": "f6a7b8c9-d0e1-2f3a-4b5c-6d7e8f901234",
+      "data.amount": "4523.78",
+      "data.currency": "EUR",
+      "data.method": "CREDIT_CARD",
+      "data.status": "COMPLETED",
+      "data.processedAt": "2025-06-29T11:00:00.000Z"
+    }
+  },
+  "validation": {
+    "type": "full",
+    "assertions": [
+      {
+        "id": "db-payment-exists",
+        "type": "database",
+        "sourceJsonPath": "$.data.paymentId",
+        "table": "payments",
+        "column": "id",
+        "transform": "",
+        "operator": "Exists",
+        "expectedValue": ""
+      },
+      {
+        "id": "db-payment-status",
+        "type": "database",
+        "sourceJsonPath": "$.data.status",
+        "table": "payments",
+        "column": "status",
+        "transform": "UPPER",
+        "operator": "Equals",
+        "expectedValue": "COMPLETED"
+      },
+      {
+        "id": "db-payment-amount",
+        "type": "database",
+        "sourceJsonPath": "$.data.amount",
+        "table": "payments",
+        "column": "amount",
+        "transform": "ROUND:2",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.amount}}"
+      },
+      {
+        "id": "db-payment-currency",
+        "type": "database",
+        "sourceJsonPath": "$.data.currency",
+        "table": "payments",
+        "column": "currency_code",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "EUR"
+      },
+      {
+        "id": "db-order-linked",
+        "type": "database",
+        "sourceJsonPath": "$.data.orderId",
+        "table": "payments",
+        "column": "order_id",
+        "transform": "",
+        "operator": "Not Null",
+        "expectedValue": ""
+      },
+      {
+        "id": "api-payment-response",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$.data.status",
+        "operator": "Equals",
+        "expectedValue": "COMPLETED"
+      },
+      {
+        "id": "api-payment-amount",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$.data.amount",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.amount}}"
+      },
+      {
+        "id": "api-order-updated",
+        "type": "rest",
+        "endpoint": "/api/v1/orders/${{ref:data.orderId}}",
+        "method": "GET",
+        "jsonPath": "$.data.paymentStatus",
+        "operator": "Equals",
+        "expectedValue": "PAID"
+      }
+    ]
+  },
+  "pipeline": {
+    "environment": "staging",
+    "branch": "main",
+    "executionName": "payment-e2e-regression-001",
+    "timeout": 600,
+    "stages": {
+      "producer": true,
+      "databaseValidation": true,
+      "restValidation": true,
+      "logCollection": true
+    },
+    "variables": {
+      "KAFKA_BROKER": "kafka:9092",
+      "DB_HOST": "postgres:5432",
+      "API_BASE_URL": "http://api-service:8080"
+    }
+  }
+}

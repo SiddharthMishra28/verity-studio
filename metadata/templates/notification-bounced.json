@@ -1,0 +1,19 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "NOTIFICATION_BOUNCED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "notification-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "notificationId": "${{UUID}}",
+    "recipientId": "${{customerId}}",
+    "recipientEmail": "${{faker.internet.email}}",
+    "channel": "email",
+    "bounceType": "${{faker.helpers.arrayElement(['hard','soft'])}}",
+    "bounceReason": "${{faker.helpers.arrayElement(['mailbox_full','invalid_address','spam_reported'])}}",
+    "status": "BOUNCED",
+    "bouncedAt": "${{NOW}}",
+    "actionRequired": true
+  }
+}

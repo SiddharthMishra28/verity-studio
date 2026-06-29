@@ -1,0 +1,16 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "ORDER_DELIVERED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "fulfillment-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "orderId": "${{orderId}}",
+    "customerId": "${{customerId}}",
+    "deliveredAt": "${{NOW}}",
+    "signedBy": "${{faker.person.fullName}}",
+    "deliveryPhoto": "${{faker.image.url}}",
+    "status": "DELIVERED"
+  }
+}

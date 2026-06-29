@@ -1,0 +1,18 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "RESTOCK_COMPLETED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "inventory-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "restockId": "${{UUID}}",
+    "productId": "${{UUID}}",
+    "warehouseId": "${{UUID}}",
+    "quantityAdded": "${{RANDOMINT:10:500}}",
+    "supplier": "${{faker.company.name}}",
+    "purchaseOrder": "${{RANDOMSTRING:10}}",
+    "completedAt": "${{NOW}}",
+    "verifiedBy": "${{faker.internet.username}}"
+  }
+}

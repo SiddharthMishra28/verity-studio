@@ -1,0 +1,138 @@
+{
+  "$schema": "./flow-schema.json",
+  "$version": "1.0.0",
+  "metadata": {
+    "flowType": "data-in",
+    "squashTestId": "SQASH-1001",
+    "squashTestCase": "TC-ORDER-001: Validate order creation event is correctly persisted to database",
+    "exportedAt": "2024-06-15T10:30:00.000Z",
+    "exportedBy": "Verity Studio",
+    "tags": ["regression", "order", "p0"]
+  },
+  "producer": {
+    "id": "order-producer",
+    "name": "Order Producer",
+    "kafkaTopic": "order-events"
+  },
+  "event": {
+    "id": "order-placed",
+    "version": "1.2.0",
+    "category": "transaction"
+  },
+  "eventTemplate": {
+    "raw": "{\n  \"eventId\": \"${{UUID}}\",\n  \"eventType\": \"ORDER_PLACED\",\n  \"timestamp\": \"${{NOW}}\",\n  \"version\": \"1.2.0\",\n  \"source\": \"order-service\",\n  \"correlationId\": \"${{UUID}}\",\n  \"data\": {\n    \"orderId\": \"${{UUID}}\",\n    \"customerId\": \"${{faker.string.uuid}}\",\n    \"items\": [\n      {\n        \"productId\": \"${{UUID}}\",\n        \"name\": \"${{faker.commerce.productName}}\",\n        \"quantity\": \"${{RANDOMINT:1:10}}\",\n        \"unitPrice\": \"${{faker.commerce.price}}\",\n        \"totalPrice\": \"${{faker.commerce.price}}\"\n      }\n    ],\n    \"totalAmount\": \"${{RANDOMDOUBLE:10:5000}}\",\n    \"currency\": \"USD\",\n    \"shippingAddress\": {\n      \"street\": \"${{faker.location.streetAddress}}\",\n      \"city\": \"${{faker.location.city}}\",\n      \"state\": \"${{faker.location.state}}\",\n      \"zipCode\": \"${{faker.location.zipCode}}\",\n      \"country\": \"${{faker.location.countryCode}}\"\n    },\n    \"paymentMethod\": \"credit_card\",\n    \"status\": \"PLACED\",\n    \"placedAt\": \"${{NOW}}\"\n  }\n}",
+    "resolvedValues": {
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
+      "eventType": "ORDER_PLACED",
+      "timestamp": "2024-06-15T10:30:00.000Z",
+      "correlationId": "660e9500-f3ac-42e5-b827-557766551111",
+      "data.orderId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "data.customerId": "770fa611-g4bd-53f6-c938-668877662222",
+      "data.totalAmount": "2847.53",
+      "data.currency": "USD",
+      "data.paymentMethod": "credit_card",
+      "data.status": "PLACED",
+      "data.shippingAddress.city": "New York",
+      "data.shippingAddress.state": "New York",
+      "data.shippingAddress.country": "US"
+    }
+  },
+  "validation": {
+    "type": "database",
+    "assertions": [
+      {
+        "id": "assert-order-exists",
+        "type": "database",
+        "sourceJsonPath": "$.data.orderId",
+        "table": "orders",
+        "column": "id",
+        "transform": "",
+        "operator": "Exists",
+        "expectedValue": ""
+      },
+      {
+        "id": "assert-order-status",
+        "type": "database",
+        "sourceJsonPath": "$.data.status",
+        "table": "orders",
+        "column": "status",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "PLACED"
+      },
+      {
+        "id": "assert-customer-exists",
+        "type": "database",
+        "sourceJsonPath": "$.data.customerId",
+        "table": "orders",
+        "column": "customer_id",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.customerId}}"
+      },
+      {
+        "id": "assert-amount-range",
+        "type": "database",
+        "sourceJsonPath": "$.data.totalAmount",
+        "table": "orders",
+        "column": "total_amount",
+        "transform": "ROUND:2",
+        "operator": "Greater Than",
+        "expectedValue": "0"
+      },
+      {
+        "id": "assert-currency",
+        "type": "database",
+        "sourceJsonPath": "$.data.currency",
+        "table": "orders",
+        "column": "currency",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "USD"
+      },
+      {
+        "id": "assert-payment-method",
+        "type": "database",
+        "sourceJsonPath": "$.data.paymentMethod",
+        "table": "orders",
+        "column": "payment_method",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "credit_card"
+      },
+      {
+        "id": "assert-order-timestamp",
+        "type": "database",
+        "sourceJsonPath": "$.data.placedAt",
+        "table": "orders",
+        "column": "created_at",
+        "transform": "ISO_DATE",
+        "operator": "Equals",
+        "expectedValue": "${{TODAY}}"
+      },
+      {
+        "id": "assert-shipping-city",
+        "type": "database",
+        "sourceJsonPath": "$.data.shippingAddress.city",
+        "table": "order_addresses",
+        "column": "city",
+        "transform": "UPPER",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.shippingAddress.city}}"
+      }
+    ]
+  },
+  "pipeline": {
+    "environment": "staging",
+    "branch": "main",
+    "executionName": "order-created-regression",
+    "timeout": 300,
+    "stages": {
+      "producer": true,
+      "databaseValidation": true,
+      "restValidation": false,
+      "logCollection": true
+    },
+    "variables": {}
+  }
+}

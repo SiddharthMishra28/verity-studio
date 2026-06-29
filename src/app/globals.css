@@ -1,0 +1,275 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface-0: #ffffff;
+  --surface-1: #f8fafc;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+  --border-hover: #cbd5e1;
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+}
+
+.dark {
+  --surface-0: #0b0f19;
+  --surface-1: #111827;
+  --surface-2: #1e293b;
+  --surface-3: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border: #1e293b;
+  --border-hover: #334155;
+  --accent: #818cf8;
+  --accent-hover: #6366f1;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --info: #60a5fa;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500 shadow-sm;
+  }
+
+  .btn-secondary {
+    @apply btn bg-surface-2 text-[var(--text-primary)] border border-[var(--border)] hover:bg-surface-3 focus:ring-brand-500;
+  }
+
+  .btn-ghost {
+    @apply btn text-[var(--text-secondary)] hover:bg-surface-2 focus:ring-brand-500;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
+  }
+
+  .btn-success {
+    @apply btn bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500;
+  }
+
+  .card {
+    @apply rounded-xl border border-[var(--border)] bg-[var(--surface-1)] p-6 shadow-sm;
+  }
+
+  .card-hover {
+    @apply card transition-all duration-200 hover:border-[var(--border-hover)] hover:shadow-md cursor-pointer;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-[var(--border)] bg-[var(--surface-1)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-[var(--text-secondary)] mb-1;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .badge-success {
+    @apply badge bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400;
+  }
+
+  .badge-error {
+    @apply badge bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400;
+  }
+
+  .badge-warning {
+    @apply badge bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400;
+  }
+
+  .badge-info {
+    @apply badge bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400;
+  }
+
+  .badge-neutral {
+    @apply badge bg-surface-2 text-[var(--text-secondary)];
+  }
+
+  .status-dot {
+    @apply inline-block w-2 h-2 rounded-full;
+  }
+
+  .status-running {
+    @apply status-dot bg-blue-500 animate-status-run;
+  }
+
+  .status-passed {
+    @apply status-dot bg-emerald-500;
+  }
+
+  .status-failed {
+    @apply status-dot bg-red-500;
+  }
+
+  .status-waiting {
+    @apply status-dot bg-gray-400;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-3) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--surface-3);
+    border-radius: 3px;
+  }
+}
+
+/* React Flow customizations */
+.react-flow__node {
+  font-size: 12px;
+}
+
+.react-flow__edge-path {
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.react-flow__background {
+  background: var(--surface-0);
+}
+
+.react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.react-flow__controls button {
+  background: var(--surface-1);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.react-flow__controls button:hover {
+  background: var(--surface-2);
+}
+
+/* Monaco Editor overrides */
+.monaco-editor {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Tooltip animations */
+.tooltip-content {
+  animation: fadeIn 0.15s ease-out;
+}
+
+/* Split pane styles */
+.split-pane-handle {
+  @apply w-1 bg-[var(--border)] hover:bg-brand-500 transition-colors cursor-col-resize;
+}
+
+/* Table styles */
+.data-table {
+  @apply w-full text-sm text-left;
+}
+
+.data-table thead {
+  @apply text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider border-b border-[var(--border)];
+}
+
+.data-table tbody tr {
+  @apply border-b border-[var(--border)] hover:bg-surface-1 transition-colors;
+}
+
+.data-table td {
+  @apply px-4 py-3;
+}
+
+/* Empty state */
+.empty-state {
+  @apply flex flex-col items-center justify-center py-16 text-center;
+}
+
+.empty-state-icon {
+  @apply w-16 h-16 mb-4 text-[var(--text-muted)] opacity-50;
+}
+
+/* Loading skeleton */
+.skeleton {
+  @apply animate-pulse bg-surface-2 rounded;
+}
+
+/* JSON syntax highlight */
+.json-key {
+  color: #7c3aed;
+}
+
+.json-string {
+  color: #059669;
+}
+
+.json-number {
+  color: #d97706;
+}
+
+.json-boolean {
+  color: #2563eb;
+}
+
+.json-null {
+  color: #94a3b8;
+}
+
+.dark .json-key {
+  color: #a78bfa;
+}
+
+.dark .json-string {
+  color: #34d399;
+}
+
+.dark .json-number {
+  color: #fbbf24;
+}
+
+.dark .json-boolean {
+  color: #60a5fa;
+}

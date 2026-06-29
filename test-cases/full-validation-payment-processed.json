@@ -1,0 +1,189 @@
+{
+  "$schema": "./flow-schema.json",
+  "$version": "1.0.0",
+  "metadata": {
+    "flowType": "full-validation",
+    "squashTestId": "SQASH-2002",
+    "squashTestCase": "TC-PAY-005: End-to-end payment processing validation — database persistence and API response correctness",
+    "exportedAt": "2024-06-15T14:00:00.000Z",
+    "exportedBy": "Verity Studio",
+    "tags": ["regression", "payment", "p0", "full-stack"]
+  },
+  "producer": {
+    "id": "payment-producer",
+    "name": "Payment Producer",
+    "kafkaTopic": "payment-events"
+  },
+  "event": {
+    "id": "payment-processed",
+    "version": "1.3.0",
+    "category": "financial"
+  },
+  "eventTemplate": {
+    "raw": "{\n  \"eventId\": \"${{UUID}}\",\n  \"eventType\": \"PAYMENT_PROCESSED\",\n  \"timestamp\": \"${{NOW}}\",\n  \"version\": \"1.3.0\",\n  \"data\": {\n    \"paymentId\": \"${{UUID}}\",\n    \"orderId\": \"${{UUID}}\",\n    \"customerId\": \"${{faker.string.uuid}}\",\n    \"amount\": \"${{RANDOMDOUBLE:1:10000}}\",\n    \"currency\": \"USD\",\n    \"method\": \"credit_card\",\n    \"cardLast4\": \"${{RANDOMSTRING:4}}\",\n    \"status\": \"COMPLETED\",\n    \"processedAt\": \"${{NOW}}\"\n  }\n}",
+    "resolvedValues": {
+      "eventId": "880fb722-h5ce-64g7-d049-7799aa773333",
+      "eventType": "PAYMENT_PROCESSED",
+      "timestamp": "2024-06-15T14:00:00.000Z",
+      "data.paymentId": "b2c3d4e5-f6a7-8901-bcde-f23456789012",
+      "data.orderId": "c3d4e5f6-a7b8-9012-cdef-345678901234",
+      "data.customerId": "d4e5f6a7-b8c9-0123-def0-456789012345",
+      "data.amount": "4521.87",
+      "data.currency": "USD",
+      "data.method": "credit_card",
+      "data.cardLast4": "x7Kp",
+      "data.status": "COMPLETED"
+    }
+  },
+  "validation": {
+    "type": "full",
+    "assertions": [
+      {
+        "id": "db-payment-exists",
+        "type": "database",
+        "sourceJsonPath": "$.data.paymentId",
+        "table": "payments",
+        "column": "id",
+        "transform": "",
+        "operator": "Exists",
+        "expectedValue": ""
+      },
+      {
+        "id": "db-payment-status",
+        "type": "database",
+        "sourceJsonPath": "$.data.status",
+        "table": "payments",
+        "column": "status",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "COMPLETED"
+      },
+      {
+        "id": "db-payment-amount",
+        "type": "database",
+        "sourceJsonPath": "$.data.amount",
+        "table": "payments",
+        "column": "amount",
+        "transform": "ROUND:2",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.amount}}"
+      },
+      {
+        "id": "db-payment-customer",
+        "type": "database",
+        "sourceJsonPath": "$.data.customerId",
+        "table": "payments",
+        "column": "customer_id",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.customerId}}"
+      },
+      {
+        "id": "db-payment-order-link",
+        "type": "database",
+        "sourceJsonPath": "$.data.orderId",
+        "table": "payments",
+        "column": "order_id",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.orderId}}"
+      },
+      {
+        "id": "db-payment-method",
+        "type": "database",
+        "sourceJsonPath": "$.data.method",
+        "table": "payments",
+        "column": "payment_method",
+        "transform": "",
+        "operator": "Equals",
+        "expectedValue": "credit_card"
+      },
+      {
+        "id": "db-order-updated",
+        "type": "database",
+        "sourceJsonPath": "$.data.orderId",
+        "table": "orders",
+        "column": "id",
+        "transform": "",
+        "operator": "Exists",
+        "expectedValue": ""
+      },
+      {
+        "id": "rest-payment-status",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$.data.status",
+        "operator": "Equals",
+        "expectedValue": "COMPLETED"
+      },
+      {
+        "id": "rest-payment-amount",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$.data.amount",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.amount}}"
+      },
+      {
+        "id": "rest-payment-currency",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$.data.currency",
+        "operator": "Equals",
+        "expectedValue": "USD"
+      },
+      {
+        "id": "rest-payment-method",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$.data.method",
+        "operator": "Equals",
+        "expectedValue": "credit_card"
+      },
+      {
+        "id": "rest-payment-order",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$.data.orderId",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.orderId}}"
+      },
+      {
+        "id": "rest-payment-card",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$.data.cardLast4",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.cardLast4}}"
+      },
+      {
+        "id": "rest-payment-response-time",
+        "type": "rest",
+        "endpoint": "/api/v1/payments/${{ref:data.paymentId}}",
+        "method": "GET",
+        "jsonPath": "$",
+        "operator": "Response Time",
+        "expectedValue": "2000"
+      }
+    ]
+  },
+  "pipeline": {
+    "environment": "staging",
+    "branch": "main",
+    "executionName": "payment-processed-full-validation",
+    "timeout": 600,
+    "stages": {
+      "producer": true,
+      "databaseValidation": true,
+      "restValidation": true,
+      "logCollection": true
+    },
+    "variables": {}
+  }
+}

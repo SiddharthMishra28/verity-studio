@@ -1,0 +1,18 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "LOW_STOCK_ALERT",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "inventory-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "productId": "${{UUID}}",
+    "productName": "${{faker.commerce.productName}}",
+    "warehouseId": "${{UUID}}",
+    "currentQuantity": "${{RANDOMINT:0:5}}",
+    "threshold": 10,
+    "severity": "${{faker.helpers.arrayElement(['warning','critical'])}}",
+    "alertSentAt": "${{NOW}}",
+    "reorderSuggested": true
+  }
+}

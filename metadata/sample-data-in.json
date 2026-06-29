@@ -1,0 +1,119 @@
+{
+  "$schema": "./flow-schema.json",
+  "$version": "1.0.0",
+  "metadata": {
+    "flowType": "data-in",
+    "squashTestId": "SQASH-1024",
+    "squashTestCase": "TC-ORDER-001: Validate order creation flow end-to-end ingestion",
+    "exportedAt": "2025-06-29T10:30:00.000Z",
+    "exportedBy": "Verity Studio",
+    "tags": ["regression", "order", "smoke"]
+  },
+  "producer": {
+    "id": "order-producer",
+    "name": "Order Producer",
+    "kafkaTopic": "order-events"
+  },
+  "event": {
+    "id": "order-placed",
+    "version": "1.2.0",
+    "category": "transaction"
+  },
+  "eventTemplate": {
+    "raw": "{\n  \"eventId\": \"${{UUID}}\",\n  \"eventType\": \"ORDER_PLACED\",\n  \"timestamp\": \"${{NOW}}\",\n  \"data\": {\n    \"orderId\": \"${{UUID}}\",\n    \"customerId\": \"${{faker.string.uuid}}\",\n    \"totalAmount\": \"${{RANDOMDOUBLE:10:5000}}\",\n    \"currency\": \"USD\",\n    \"status\": \"PLACED\",\n    \"items\": [\n      {\n        \"sku\": \"${{RANDOMSTRING:8}}\",\n        \"quantity\": \"${{RANDOMINT:1:20}}\",\n        \"price\": \"${{RANDOMDOUBLE:5:500}}\"\n      }\n    ]\n  }\n}",
+    "resolvedValues": {
+      "eventId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      "eventType": "ORDER_PLACED",
+      "timestamp": "2025-06-29T10:30:00.000Z",
+      "data.orderId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "data.customerId": "c9bf9fa4-aa47-4cb1-8061-6d62a7b3e9a1",
+      "data.totalAmount": "2847.53",
+      "data.currency": "USD",
+      "data.status": "PLACED",
+      "data.items.0.sku": "xK9mP2qR",
+      "data.items.0.quantity": "7",
+      "data.items.0.price": "342.15"
+    }
+  },
+  "validation": {
+    "type": "database",
+    "assertions": [
+      {
+        "id": "assert-order-id-exists",
+        "type": "database",
+        "sourceJsonPath": "$.data.orderId",
+        "table": "orders",
+        "column": "id",
+        "transform": "",
+        "operator": "Exists",
+        "expectedValue": ""
+      },
+      {
+        "id": "assert-order-status",
+        "type": "database",
+        "sourceJsonPath": "$.data.status",
+        "table": "orders",
+        "column": "status",
+        "transform": "UPPER",
+        "operator": "Equals",
+        "expectedValue": "PLACED"
+      },
+      {
+        "id": "assert-customer-exists",
+        "type": "database",
+        "sourceJsonPath": "$.data.customerId",
+        "table": "customers",
+        "column": "id",
+        "transform": "",
+        "operator": "Exists",
+        "expectedValue": ""
+      },
+      {
+        "id": "assert-total-amount",
+        "type": "database",
+        "sourceJsonPath": "$.data.totalAmount",
+        "table": "orders",
+        "column": "total_amount",
+        "transform": "ROUND:2",
+        "operator": "Equals",
+        "expectedValue": "${{ref:data.totalAmount}}"
+      },
+      {
+        "id": "assert-currency",
+        "type": "database",
+        "sourceJsonPath": "$.data.currency",
+        "table": "orders",
+        "column": "currency_code",
+        "transform": "TRIM",
+        "operator": "Equals",
+        "expectedValue": "USD"
+      },
+      {
+        "id": "assert-order-items-count",
+        "type": "database",
+        "sourceJsonPath": "$.data.items",
+        "table": "order_items",
+        "column": "order_id",
+        "transform": "",
+        "operator": "Greater Than",
+        "expectedValue": "0"
+      }
+    ]
+  },
+  "pipeline": {
+    "environment": "staging",
+    "branch": "main",
+    "executionName": "order-ingression-regression-001",
+    "timeout": 300,
+    "stages": {
+      "producer": true,
+      "databaseValidation": true,
+      "restValidation": false,
+      "logCollection": true
+    },
+    "variables": {
+      "KAFKA_BROKER": "kafka:9092",
+      "DB_HOST": "postgres:5432"
+    }
+  }
+}

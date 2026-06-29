@@ -1,0 +1,26 @@
+[
+  {
+    "id": "data-in",
+    "name": "Data-In Validation",
+    "description": "Validate event ingestion and persistence into the database",
+    "icon": "database",
+    "stages": ["event", "kafka", "consumer", "database", "assertions"],
+    "color": "#10b981"
+  },
+  {
+    "id": "full-validation",
+    "name": "Full Validation",
+    "description": "Validate the entire application front-to-back including REST APIs",
+    "icon": "layers",
+    "stages": ["event", "kafka", "consumer", "database", "rest-api", "response-assertions"],
+    "color": "#6366f1"
+  },
+  {
+    "id": "data-out-rest",
+    "name": "Data-Out / REST API Flow",
+    "description": "Validate database state and REST API response assertions",
+    "icon": "globe",
+    "stages": ["database", "rest-api", "report"],
+    "color": "#f59e0b"
+  }
+]

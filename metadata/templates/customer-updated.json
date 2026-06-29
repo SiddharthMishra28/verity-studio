@@ -1,0 +1,19 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "CUSTOMER_UPDATED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "customer-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "customerId": "${{customerId}}",
+    "updates": {
+      "firstName": "${{faker.person.firstName}}",
+      "lastName": "${{faker.person.lastName}}",
+      "email": "${{faker.internet.email}}"
+    },
+    "modifiedBy": "${{faker.internet.username}}",
+    "modifiedAt": "${{NOW}}",
+    "changeReason": "profile_update"
+  }
+}

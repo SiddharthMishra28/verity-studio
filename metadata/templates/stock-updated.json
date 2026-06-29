@@ -1,0 +1,18 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "STOCK_UPDATED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "inventory-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "productId": "${{UUID}}",
+    "warehouseId": "${{UUID}}",
+    "previousQuantity": "${{RANDOMINT:0:100}}",
+    "newQuantity": "${{RANDOMINT:0:500}}",
+    "adjustment": "${{RANDOMINT:-50:50}}",
+    "reason": "${{faker.helpers.arrayElement(['sale','restock','return','adjustment','transfer'])}}",
+    "updatedAt": "${{NOW}}",
+    "updatedBy": "${{faker.internet.username}}"
+  }
+}

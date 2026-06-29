@@ -1,0 +1,332 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://verity-studio.local/schemas/flow-schema.json",
+  "title": "Verity Studio Flow Configuration",
+  "description": "A complete validation flow configuration for Verity Studio. Supports three flow types: Data-In Validation, Full Validation, and Data-Out / REST API Flow. This schema normalizes all fields across flow types into a single unified format for import/export.",
+  "type": "object",
+  "required": ["$version", "metadata", "validation"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Reference to this schema file. Used for IDE validation and tooling.",
+      "default": "./flow-schema.json"
+    },
+    "$version": {
+      "type": "string",
+      "description": "Schema version for backward compatibility. Increments on breaking changes.",
+      "enum": ["1.0.0"],
+      "default": "1.0.0"
+    },
+    "metadata": {
+      "$ref": "#/definitions/metadata"
+    },
+    "producer": {
+      "$ref": "#/definitions/producerConfig"
+    },
+    "event": {
+      "$ref": "#/definitions/eventConfig"
+    },
+    "eventTemplate": {
+      "$ref": "#/definitions/eventTemplate"
+    },
+    "validation": {
+      "$ref": "#/definitions/validationConfig"
+    },
+    "pipeline": {
+      "$ref": "#/definitions/pipelineConfig"
+    }
+  },
+  "definitions": {
+    "metadata": {
+      "type": "object",
+      "description": "Flow metadata including test tracking identifiers and export information.",
+      "required": ["flowType"],
+      "properties": {
+        "flowType": {
+          "type": "string",
+          "description": "The type of validation flow.",
+          "enum": ["data-in", "full-validation", "data-out-rest"],
+          "enumDescriptions": {
+            "data-in": "Data-In Validation: Verifies event ingestion through Kafka → Consumer → Database",
+            "full-validation": "Full Validation: End-to-end including Database and REST API response assertions",
+            "data-out-rest": "Data-Out / REST API Flow: Validates existing database state against REST API responses"
+          }
+        },
+        "squashTestId": {
+          "type": "string",
+          "description": "Squash TM test case ID for traceability. Links this flow to an external test management system.",
+          "examples": ["SQASH-1234", "TEST-5678"]
+        },
+        "squashTestCase": {
+          "type": "string",
+          "description": "Name or description of the test case in Squash TM.",
+          "examples": ["TC-ORDER-001: Validate order creation flow"]
+        },
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of when this flow was exported."
+        },
+        "exportedBy": {
+          "type": "string",
+          "description": "Tool or user that exported this flow.",
+          "default": "Verity Studio"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Custom tags for categorization and filtering.",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    },
+    "producerConfig": {
+      "type": "object",
+      "description": "Configuration for the Kafka event producer. Required for Data-In and Full Validation flows. Not used for Data-Out flow.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the producer as defined in metadata/producers.json.",
+          "enum": ["customer-producer", "order-producer", "payment-producer", "inventory-producer", "notification-producer"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable name of the producer.",
+          "examples": ["Order Producer"]
+        },
+        "kafkaTopic": {
+          "type": "string",
+          "description": "Kafka topic where the producer publishes events.",
+          "examples": ["order-events"]
+        }
+      }
+    },
+    "eventConfig": {
+      "type": "object",
+      "description": "Configuration for the specific event type being tested. Required for Data-In and Full Validation flows.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique event identifier as defined in metadata/events.json.",
+          "examples": ["order-placed", "customer-created", "payment-processed"]
+        },
+        "version": {
+          "type": "string",
+          "description": "Event schema version.",
+          "examples": ["1.0.0", "1.2.0"]
+        },
+        "category": {
+          "type": "string",
+          "description": "Event category for classification.",
+          "enum": ["lifecycle", "transaction", "fulfillment", "financial", "inventory", "alert", "communication"]
+        }
+      }
+    },
+    "eventTemplate": {
+      "type": "object",
+      "description": "The event payload template with expression placeholders and their resolved values.",
+      "properties": {
+        "raw": {
+          "type": "string",
+          "description": "The raw JSON template string containing expression placeholders like ${{UUID}}, ${{RANDOMINT:1:100}}, ${{faker.person.firstName}}, etc.",
+          "contentMediaType": "application/json"
+        },
+        "resolvedValues": {
+          "type": "object",
+          "description": "Map of JSON paths to their resolved values from the last preview. Captured when the user clicks Preview in the template editor.",
+          "additionalProperties": { "type": "string" },
+          "examples": [
+            {
+              "eventId": "550e8400-e29b-41d4-a716-446655440000",
+              "eventType": "ORDER_PLACED",
+              "data.orderId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "data.totalAmount": "2847.53"
+            }
+          ]
+        }
+      }
+    },
+    "validationConfig": {
+      "type": "object",
+      "description": "Validation assertions configuration. Defines what checks to run after event processing.",
+      "required": ["type", "assertions"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The validation strategy.",
+          "enum": ["database", "full", "db-to-rest"],
+          "enumDescriptions": {
+            "database": "Database-only assertions (Data-In flow)",
+            "full": "Both database and REST API assertions (Full Validation flow)",
+            "db-to-rest": "Database-to-REST mapping assertions (Data-Out flow)"
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "description": "List of assertion definitions.",
+          "items": {
+            "$ref": "#/definitions/assertionDef"
+          }
+        }
+      }
+    },
+    "assertionDef": {
+      "type": "object",
+      "description": "A single assertion that validates data at a specific point in the pipeline.",
+      "required": ["id", "type", "operator", "expectedValue"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique assertion identifier.",
+          "examples": ["assert-1719650000000-abc1"]
+        },
+        "type": {
+          "type": "string",
+          "description": "What kind of assertion this is.",
+          "enum": ["database", "rest", "db-to-rest"],
+          "enumDescriptions": {
+            "database": "Checks a value in the database (Data-In, Full Validation)",
+            "rest": "Checks a value in the REST API response (Full Validation)",
+            "db-to-rest": "Compares a database value against an API response value (Data-Out)"
+          }
+        },
+        "sourceJsonPath": {
+          "type": "string",
+          "description": "JSONPath expression pointing to a field in the generated event template. Used to extract the dynamic value for comparison.",
+          "examples": ["$.data.orderId", "$.data.status"]
+        },
+        "table": {
+          "type": "string",
+          "description": "Database table name to query.",
+          "examples": ["orders", "customers", "payments"]
+        },
+        "column": {
+          "type": "string",
+          "description": "Database column name to check.",
+          "examples": ["id", "status", "amount"]
+        },
+        "transform": {
+          "type": "string",
+          "description": "Optional transform to apply to the database value before comparison. Empty string means direct comparison.",
+          "enum": ["", "LEN", "ROUND:0", "ROUND:2", "LOWER", "UPPER", "TRIM", "EPOCH", "ISO_DATE", "TRUNCATE:10", "TZ_CONVERT:UTC:America/New_York", "TZ_CONVERT:UTC:Europe/London", "TZ_CONVERT:UTC:Asia/Tokyo"],
+          "enumDescriptions": {
+            "": "No transform — direct value comparison",
+            "LEN": "Compare the string length of the value",
+            "ROUND:0": "Round to 0 decimal places",
+            "ROUND:2": "Round to 2 decimal places",
+            "LOWER": "Convert to lowercase before comparison",
+            "UPPER": "Convert to uppercase before comparison",
+            "TRIM": "Remove leading/trailing whitespace",
+            "EPOCH": "Convert ISO date to epoch milliseconds",
+            "ISO_DATE": "Extract date portion as YYYY-MM-DD",
+            "TRUNCATE:10": "Truncate string to first 10 characters",
+            "TZ_CONVERT:UTC:America/New_York": "Convert from UTC to Eastern Time",
+            "TZ_CONVERT:UTC:Europe/London": "Convert from UTC to London Time",
+            "TZ_CONVERT:UTC:Asia/Tokyo": "Convert from UTC to Tokyo Time"
+          }
+        },
+        "operator": {
+          "type": "string",
+          "description": "Comparison operator.",
+          "enum": ["Equals", "Contains", "Regex", "Exists", "Not Exists", "Greater Than", "Less Than", "Between", "Null", "Not Null", "Array Length", "JSON Schema", "Status Code", "Response Time"]
+        },
+        "expectedValue": {
+          "type": "string",
+          "description": "The expected value for comparison. Supports literal values or ${{ref:path}} syntax to reference dynamically generated template values.",
+          "examples": ["COMPLETED", "${{ref:data.orderId}}", "${{ref:data.totalAmount}}"]
+        },
+        "endpoint": {
+          "type": "string",
+          "description": "REST API endpoint path. Used for 'rest' type assertions. For 'db-to-rest', the endpoint is configured at the pipeline level.",
+          "examples": ["/api/v1/orders/{orderId}"]
+        },
+        "method": {
+          "type": "string",
+          "description": "HTTP method for the API call.",
+          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        },
+        "headers": {
+          "type": "object",
+          "description": "Custom HTTP headers to include in the API request.",
+          "additionalProperties": { "type": "string" }
+        },
+        "jsonPath": {
+          "type": "string",
+          "description": "JSONPath expression pointing to a field in the API response.",
+          "examples": ["$.data.status", "$.data[0].orderId"]
+        },
+        "sqlQuery": {
+          "type": "string",
+          "description": "Custom SQL query for advanced database assertions. Used in Advanced Mode.",
+          "examples": ["SELECT COUNT(*) FROM orders WHERE status = 'COMPLETED' AND customer_id = '${{ref:data.customerId}}'"]
+        }
+      }
+    },
+    "pipelineConfig": {
+      "type": "object",
+      "description": "GitLab CI/CD pipeline execution configuration.",
+      "properties": {
+        "environment": {
+          "type": "string",
+          "description": "Target deployment environment.",
+          "enum": ["development", "staging", "production"],
+          "default": "staging"
+        },
+        "branch": {
+          "type": "string",
+          "description": "Git branch to run the pipeline on.",
+          "default": "main"
+        },
+        "executionName": {
+          "type": "string",
+          "description": "Optional human-readable label for this pipeline run.",
+          "examples": ["order-flow-regression-test"]
+        },
+        "timeout": {
+          "type": "integer",
+          "description": "Maximum pipeline duration in seconds before auto-cancellation.",
+          "minimum": 60,
+          "maximum": 3600,
+          "default": 300
+        },
+        "stages": {
+          "type": "object",
+          "description": "Toggle individual pipeline stages on/off.",
+          "properties": {
+            "producer": {
+              "type": "boolean",
+              "description": "Enable/disable the event publishing (producer) stage.",
+              "default": true
+            },
+            "databaseValidation": {
+              "type": "boolean",
+              "description": "Enable/disable database assertion checks.",
+              "default": true
+            },
+            "restValidation": {
+              "type": "boolean",
+              "description": "Enable/disable REST API assertion checks.",
+              "default": true
+            },
+            "logCollection": {
+              "type": "boolean",
+              "description": "Enable/disable detailed log collection during execution.",
+              "default": true
+            }
+          }
+        },
+        "apiEndpoint": {
+          "type": "string",
+          "description": "Single API endpoint to call (Data-Out flow only). All DB-to-REST mappings validate against this one response.",
+          "default": "/api/v1",
+          "examples": ["/api/v1/orders/{orderId}", "/api/v1/customers/{customerId}"]
+        },
+        "variables": {
+          "type": "object",
+          "description": "Additional pipeline variables passed to GitLab CI.",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    }
+  }
+}

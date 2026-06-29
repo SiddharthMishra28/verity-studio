@@ -1,0 +1,16 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "ORDER_CONFIRMED",
+  "timestamp": "${{NOW}}",
+  "version": "1.1.0",
+  "source": "order-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "orderId": "${{orderId}}",
+    "customerId": "${{customerId}}",
+    "confirmedAt": "${{NOW}}",
+    "estimatedDelivery": "${{faker.date.future}}",
+    "confirmationNumber": "${{RANDOMSTRING:12}}",
+    "status": "CONFIRMED"
+  }
+}

@@ -1,0 +1,700 @@
+# Event Certification Studio
+
+## AI Coding Agent Specification (Single NextJS GitLab Pages Application)
+
+# Objective
+
+Develop a beautiful, modern, production-ready Event Certification Studio using NextJS 15 that is deployed as a static GitLab Pages application.
+
+This application is **not a backend application**. It does not persist data or maintain its own server-side state.
+
+Its responsibilities are limited to:
+
+* reading static metadata bundled into the application at build time
+* communicating with GitLab through the GitLab REST API
+* triggering test pipelines
+* monitoring pipeline execution
+* reading pipeline artifacts
+* rendering certification reports
+* providing a low-code interface for creating event-driven certification tests
+
+The application should feel like a combination of VS Code, Postman, GitLab and Grafana, with a polished enterprise UX.
+
+---
+
+# Product Goals
+
+Allow QA engineers and developers to certify complete Kafka-driven workflows without writing code.
+
+The portal should make it possible to:
+
+* choose a validation flow
+* generate synthetic events
+* configure runtime variables
+* edit JSON templates
+* define validation assertions
+* trigger GitLab pipelines
+* monitor execution
+* inspect artifacts
+* certify releases
+
+---
+
+# Architecture
+
+```
+Tester
+
+↓
+
+NextJS GitLab Pages
+
+↓
+
+GitLab REST API
+
+↓
+
+GitLab Pipeline
+
+↓
+
+docker-compose
+
+↓
+
+Kafka
+
+↓
+
+Producer
+
+↓
+
+Consumer
+
+↓
+
+Database
+
+↓
+
+REST APIs
+
+↓
+
+Artifacts
+
+↓
+
+Portal
+```
+
+The portal **never communicates directly** with Kafka, databases, or Spring Boot services. All execution happens inside GitLab pipelines.
+
+---
+
+# Build-Time Metadata
+
+At build time, load metadata from local JSON files under `metadata/`.
+
+This metadata is bundled into the static application and stored in memory.
+
+Example structure:
+
+```
+metadata/
+
+flows.json
+
+producers.json
+
+events.json
+
+templates/
+
+assertions/
+
+schemas/
+```
+
+The application must never hardcode producers, events, or templates.
+
+---
+
+# Application Navigation
+
+Implement the following navigation:
+
+* Dashboard
+* New Certification
+* Live Pipeline Status
+* Execution History
+* Release Certification
+* Settings
+
+---
+
+# Dashboard
+
+Do **not** build a live dashboard backed by a database.
+
+Instead, on page load:
+
+1. Call the GitLab REST API.
+2. Retrieve the most recent configurable number (default 100) of pipelines for the configured project.
+3. For each successful or failed pipeline, retrieve available artifacts.
+4. Parse supported report formats, including:
+
+   * JUnit XML
+   * Cucumber JSON
+5. Build summary metrics from those artifacts.
+
+Display:
+
+* Total executions
+* Success rate
+* Failed pipelines
+* Average duration
+* Average assertion count
+* Average API validations
+* Average database validations
+* Top producers executed
+* Top events executed
+
+Display recent executions in a searchable table showing:
+
+* Pipeline ID
+* Branch
+* Flow
+* Producer
+* Event
+* Status
+* Duration
+* Triggered By
+* Timestamp
+
+---
+
+# New Certification Workflow
+
+This page is the primary user workflow.
+
+Layout:
+
+```
+Validation Flow
+
+↓
+
+Animated Workflow Graph
+
+↓
+
+Producer Selection
+
+↓
+
+Event Selection
+
+↓
+
+Event Template Editor
+
+↓
+
+Assertion Editor
+
+↓
+
+Pipeline Configuration
+
+↓
+
+Run Pipeline
+```
+
+---
+
+# Validation Flow Selection
+
+Present two large cards:
+
+### Data-In Validation
+
+```
+Synthetic Event
+
+↓
+
+Kafka
+
+↓
+
+Consumer
+
+↓
+
+Database
+
+↓
+
+Assertions
+```
+
+Purpose:
+
+Validate event ingestion and persistence only.
+
+---
+
+### Full Validation
+
+```
+Synthetic Event
+
+↓
+
+Kafka
+
+↓
+
+Consumer
+
+↓
+
+Database
+
+↓
+
+REST APIs
+
+↓
+
+Response Assertions
+```
+
+Purpose:
+
+Validate the entire application front-to-back.
+
+---
+
+# Animated Workflow Graph
+
+Immediately after selecting a flow, render an interactive workflow diagram.
+
+Use React Flow.
+
+Nodes should represent each processing stage.
+
+Each node has four visual states:
+
+* Waiting
+* Running
+* Passed
+* Failed
+
+Animate state transitions while polling GitLab pipeline status.
+
+Example:
+
+Gray → Blue → Green
+
+or
+
+Gray → Blue → Red
+
+Display elapsed execution time beside each node.
+
+---
+
+# Producer Selection
+
+Populate the Producer dropdown from `producers.json`.
+
+Searchable.
+
+Each producer displays:
+
+* icon
+* name
+* description
+* Kafka topic
+
+---
+
+# Event Selection
+
+Once a producer is selected:
+
+Populate the Event dropdown with only events mapped to that producer.
+
+No unrelated events should be displayed.
+
+Each event displays:
+
+* version
+* description
+* schema version
+* category
+
+---
+
+# Event Template Editor
+
+When an event is selected:
+
+Load its template from metadata.
+
+Display inside Monaco Editor.
+
+Toolbar:
+
+* Validate
+* Beautify
+* Preview Runtime Values
+* Import JSON
+* Export JSON
+* Reset Template
+
+---
+
+# Runtime Expression Engine
+
+Support expressions using:
+
+```
+${{...}}
+```
+
+Support:
+
+* Complete Faker API
+* UUID
+* RANDOMSTRING
+* RANDOMINT
+* RANDOMLONG
+* RANDOMDOUBLE
+* RANDOMBOOLEAN
+* RANDOMDATE
+* NOW
+* TODAY
+* SHA256
+* BASE64
+* LOWER
+* UPPER
+* TRIM
+* SUBSTRING
+* Variables
+* Nested expressions
+* String interpolation
+* Concatenation
+
+Allow values to be reused later in the template.
+
+Preview mode should resolve expressions locally without starting a pipeline.
+
+---
+
+# Assertion Editor
+
+Display directly below the event editor.
+
+The assertion editor changes automatically depending on the selected validation flow.
+
+---
+
+## Data-In Flow
+
+Display Database Assertions.
+
+Allow users to create assertions such as:
+
+Table
+
+↓
+
+Column
+
+↓
+
+Operator
+
+↓
+
+Expected Value
+
+Operators:
+
+* Equals
+* Contains
+* Regex
+* Exists
+* Not Exists
+* Greater Than
+* Less Than
+* Between
+* Null
+* Not Null
+
+Advanced mode:
+
+Allow SQL query assertions.
+
+---
+
+## Full Validation
+
+Display REST Response Assertions.
+
+Allow configuration of:
+
+Endpoint
+
+Method
+
+Headers
+
+Authentication
+
+Retry Interval
+
+Timeout
+
+Each assertion references a JSONPath.
+
+Example:
+
+```
+$.customer.id == ${{customerId}}
+
+$.status == ACTIVE
+
+$.accounts.length > 0
+```
+
+Support:
+
+* Equals
+* Contains
+* Exists
+* Regex
+* Array Length
+* JSON Schema
+* Status Code
+* Response Time
+
+Assertions are stored alongside the selected event metadata and sent to the pipeline as variables.
+
+---
+
+# Pipeline Configuration
+
+Provide a collapsible panel.
+
+Fields:
+
+Environment
+
+Git Branch
+
+Execution Name
+
+Timeout
+
+Pipeline Variables
+
+Enable:
+
+* Producer
+* Database Validation
+* REST Validation
+* Log Collection
+
+---
+
+# Run Pipeline
+
+The Run button should:
+
+1. Resolve runtime expressions.
+2. Validate JSON.
+3. Validate assertions.
+4. Build the pipeline payload.
+5. Invoke the GitLab pipeline trigger endpoint.
+6. Display the created Pipeline ID.
+7. Automatically switch to Live Pipeline Status.
+
+---
+
+# Live Pipeline Status
+
+This page polls GitLab every few seconds.
+
+Display:
+
+Pipeline
+
+↓
+
+Jobs
+
+↓
+
+Current Stage
+
+↓
+
+Running Duration
+
+↓
+
+Status
+
+Render the same workflow graph shown earlier.
+
+Animate node colours as jobs complete.
+
+Provide:
+
+* View Job Logs
+* Download Artifacts
+* Cancel Pipeline
+* Retry Pipeline
+
+---
+
+# Execution History
+
+Retrieve previous pipelines.
+
+Allow filtering by:
+
+Producer
+
+Event
+
+Status
+
+Branch
+
+Flow
+
+Date
+
+Each row expands to show:
+
+* Event JSON
+* Assertion Definitions
+* Pipeline Variables
+* Job Logs
+* Validation Results
+* Artifacts
+
+---
+
+# Release Certification
+
+Allow users to create release certification packages.
+
+Workflow:
+
+* Select multiple historical executions.
+* Group them into a release.
+* Specify release name and version.
+* Fetch HTML reports from a configurable artifact location.
+* Produce either:
+
+  * a merged HTML report, or
+  * a PDF report generated from the HTML content.
+* Include execution summaries, pass/fail metrics, timestamps, and links back to the originating GitLab pipelines.
+
+The generated certification package should be suitable for release sign-off.
+
+---
+
+# Settings
+
+Configuration should come from `.env` values exposed to the client (for example, using `NEXT_PUBLIC_` variables during the build).
+
+Settings include:
+
+* GitLab base URL
+* Project ID
+* Default branch
+* Pipeline polling interval
+* Artifact paths
+* HTML report path
+* Maximum pipelines to display
+
+Do not hardcode any of these values.
+
+---
+
+# User Experience
+
+The application should have a polished, IDE-like experience:
+
+* Dark and light themes
+* Responsive layout
+* Keyboard shortcuts
+* Smooth animations
+* Split panes
+* Resizable editors
+* Searchable dropdowns
+* Rich tooltips
+* Empty-state illustrations
+* Progress indicators
+* Consistent typography and spacing
+
+---
+
+# Implementation Phases
+
+## Phase 1
+
+Project bootstrap, layout, navigation, theming, metadata loading.
+
+## Phase 2
+
+Dashboard backed by GitLab pipeline history and artifact parsing.
+
+## Phase 3
+
+Validation flow selection, workflow graph, producer/event metadata integration.
+
+## Phase 4
+
+Monaco event editor, runtime expression engine, Faker integration, preview.
+
+## Phase 5
+
+Database and REST assertion editors with editable metadata.
+
+## Phase 6
+
+GitLab pipeline trigger, live pipeline monitoring, job logs, workflow animation.
+
+## Phase 7
+
+Execution history, artifact viewers, release certification export.
+
+## Phase 8
+
+Performance tuning, accessibility improvements, automated tests, documentation, and production hardening.
+
+# Definition of Done
+
+The application is complete when a QA engineer can:
+
+1. View recent pipeline health by reading GitLab artifacts.
+2. Choose a validation flow.
+3. Select a producer and one of its supported events.
+4. Edit an event template with runtime expressions and full Faker support.
+5. Configure database or REST assertions appropriate to the selected flow.
+6. Trigger a GitLab pipeline.
+7. Watch the workflow graph animate as the pipeline progresses.
+8. Inspect logs and validation results.
+9. Group successful executions into a release.
+10. Export a release certification package as HTML or PDF for sign-off.

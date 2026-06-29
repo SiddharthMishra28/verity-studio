@@ -1,0 +1,20 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "REFUND_INITIATED",
+  "timestamp": "${{NOW}}",
+  "version": "1.1.0",
+  "source": "payment-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "refundId": "${{UUID}}",
+    "paymentId": "${{paymentId}}",
+    "orderId": "${{orderId}}",
+    "customerId": "${{customerId}}",
+    "amount": "${{faker.commerce.price}}",
+    "currency": "USD",
+    "reason": "${{faker.helpers.arrayElement(['customer_request','defective_product','wrong_item','duplicate_charge'])}}",
+    "status": "INITIATED",
+    "initiatedAt": "${{NOW}}",
+    "initiatedBy": "${{faker.internet.username}}"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "ORDER_SHIPPED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "fulfillment-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "orderId": "${{orderId}}",
+    "customerId": "${{customerId}}",
+    "trackingNumber": "${{RANDOMSTRING:16}}",
+    "carrier": "${{faker.helpers.arrayElement(['UPS','FedEx','USPS','DHL'])}}",
+    "shippedAt": "${{NOW}}",
+    "estimatedArrival": "${{faker.date.future}}",
+    "warehouse": "${{faker.location.city}}",
+    "status": "SHIPPED"
+  }
+}

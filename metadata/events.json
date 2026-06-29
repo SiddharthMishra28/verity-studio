@@ -1,0 +1,146 @@
+[
+  {
+    "id": "customer-created",
+    "producerId": "customer-producer",
+    "version": "1.0.0",
+    "description": "Emitted when a new customer account is created",
+    "schemaVersion": "1.0",
+    "category": "lifecycle",
+    "templateRef": "customer-created.json"
+  },
+  {
+    "id": "customer-updated",
+    "producerId": "customer-producer",
+    "version": "1.0.0",
+    "description": "Emitted when customer profile information is modified",
+    "schemaVersion": "1.0",
+    "category": "lifecycle",
+    "templateRef": "customer-updated.json"
+  },
+  {
+    "id": "customer-deleted",
+    "producerId": "customer-producer",
+    "version": "1.0.0",
+    "description": "Emitted when a customer account is soft-deleted",
+    "schemaVersion": "1.0",
+    "category": "lifecycle",
+    "templateRef": "customer-deleted.json"
+  },
+  {
+    "id": "order-placed",
+    "producerId": "order-producer",
+    "version": "1.2.0",
+    "description": "Emitted when a customer places a new order",
+    "schemaVersion": "1.2",
+    "category": "transaction",
+    "templateRef": "order-placed.json"
+  },
+  {
+    "id": "order-confirmed",
+    "producerId": "order-producer",
+    "version": "1.1.0",
+    "description": "Emitted when an order is confirmed by the system",
+    "schemaVersion": "1.1",
+    "category": "transaction",
+    "templateRef": "order-confirmed.json"
+  },
+  {
+    "id": "order-shipped",
+    "producerId": "order-producer",
+    "version": "1.0.0",
+    "description": "Emitted when an order is shipped from the warehouse",
+    "schemaVersion": "1.0",
+    "category": "fulfillment",
+    "templateRef": "order-shipped.json"
+  },
+  {
+    "id": "order-delivered",
+    "producerId": "order-producer",
+    "version": "1.0.0",
+    "description": "Emitted when an order is delivered to the customer",
+    "schemaVersion": "1.0",
+    "category": "fulfillment",
+    "templateRef": "order-delivered.json"
+  },
+  {
+    "id": "payment-processed",
+    "producerId": "payment-producer",
+    "version": "1.3.0",
+    "description": "Emitted when a payment is successfully processed",
+    "schemaVersion": "1.3",
+    "category": "financial",
+    "templateRef": "payment-processed.json"
+  },
+  {
+    "id": "payment-failed",
+    "producerId": "payment-producer",
+    "version": "1.0.0",
+    "description": "Emitted when a payment processing attempt fails",
+    "schemaVersion": "1.0",
+    "category": "financial",
+    "templateRef": "payment-failed.json"
+  },
+  {
+    "id": "refund-initiated",
+    "producerId": "payment-producer",
+    "version": "1.1.0",
+    "description": "Emitted when a refund is initiated for a completed payment",
+    "schemaVersion": "1.1",
+    "category": "financial",
+    "templateRef": "refund-initiated.json"
+  },
+  {
+    "id": "stock-updated",
+    "producerId": "inventory-producer",
+    "version": "1.0.0",
+    "description": "Emitted when inventory stock levels change",
+    "schemaVersion": "1.0",
+    "category": "inventory",
+    "templateRef": "stock-updated.json"
+  },
+  {
+    "id": "low-stock-alert",
+    "producerId": "inventory-producer",
+    "version": "1.0.0",
+    "description": "Emitted when stock drops below the configured threshold",
+    "schemaVersion": "1.0",
+    "category": "alert",
+    "templateRef": "low-stock-alert.json"
+  },
+  {
+    "id": "restock-completed",
+    "producerId": "inventory-producer",
+    "version": "1.0.0",
+    "description": "Emitted when a restock operation completes",
+    "schemaVersion": "1.0",
+    "category": "inventory",
+    "templateRef": "restock-completed.json"
+  },
+  {
+    "id": "notification-sent",
+    "producerId": "notification-producer",
+    "version": "1.0.0",
+    "description": "Emitted when a notification is dispatched to a channel",
+    "schemaVersion": "1.0",
+    "category": "communication",
+    "templateRef": "notification-sent.json"
+  },
+  {
+    "id": "notification-failed",
+    "producerId": "notification-producer",
+    "version": "1.0.0",
+    "description": "Emitted when notification delivery fails",
+    "schemaVersion": "1.0",
+    "category": "communication",
+    "templateRef": "notification-failed.json"
+  },
+  {
+    "id": "notification-bounced",
+    "producerId": "notification-producer",
+    "version": "1.0.0",
+    "description": "Emitted when a notification bounces back from the recipient",
+    "schemaVersion": "1.0",
+    "category": "communication",
+    "templateRef": "notification-bounced.json"
+  }
+]

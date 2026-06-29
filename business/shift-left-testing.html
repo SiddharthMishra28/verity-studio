@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Left Test Approach | Enterprise Event Certification Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border: #e2e8f0;
+            --purple: #8b5cf6;
+            --teal: #14b8a6;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .intro-banner {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .intro-banner h2 {
+            font-size: 1.3rem;
+            color: var(--primary-light);
+            margin-bottom: 15px;
+        }
+
+        .intro-banner p {
+            color: var(--gray);
+            line-height: 1.7;
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 0.95rem;
+        }
+
+        .intro-banner .highlight {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .key-points {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .key-point {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .key-point .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .key-point .dot.green { background: var(--secondary); }
+        .key-point .dot.blue { background: var(--primary); }
+        .key-point .dot.amber { background: var(--accent); }
+        .key-point .dot.purple { background: var(--purple); }
+
+        /* Pyramid Section */
+        .pyramid-section {
+            margin-bottom: 50px;
+        }
+
+        .pyramid-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            padding: 20px 0;
+        }
+
+        .pyramid-level {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-align: center;
+        }
+
+        .pyramid-level:hover {
+            transform: scale(1.02);
+        }
+
+        .pyramid-level:hover .pyramid-shape {
+            filter: brightness(1.15);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+        }
+
+        .pyramid-shape {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 18px 30px;
+            border-radius: 8px;
+            transition: all 0.4s ease;
+            margin: 0 auto;
+        }
+
+        .pyramid-shape .level-label {
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .pyramid-shape .level-sub {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+
+        .pyramid-shape .expand-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .pyramid-level.expanded .expand-icon {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        /* Level Colors */
+        .level-1 .pyramid-shape {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .level-2 .pyramid-shape {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            width: 80%;
+            max-width: 720px;
+        }
+
+        .level-3 .pyramid-shape {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            width: 60%;
+            max-width: 540px;
+        }
+
+        .level-4 .pyramid-shape {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            width: 40%;
+            max-width: 360px;
+        }
+
+        /* Connector Lines */
+        .connector {
+            width: 2px;
+            height: 0;
+            background: var(--gray);
+            margin: 0 auto;
+            opacity: 0.3;
+        }
+
+        /* Expanded Content */
+        .level-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.5s ease;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .level-content.open {
+            max-height: 2000px;
+            padding: 25px 0;
+        }
+
+        .content-inner {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .content-header .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .level-1 .content-header .badge { background: rgba(16, 185, 129, 0.2); color: var(--secondary); }
+        .level-2 .content-header .badge { background: rgba(59, 130, 246, 0.2); color: var(--primary-light); }
+        .level-3 .content-header .badge { background: rgba(245, 158, 11, 0.2); color: var(--accent); }
+        .level-4 .content-header .badge { background: rgba(139, 92, 246, 0.2); color: var(--purple); }
+
+        .content-header h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .content-header .arrow-right {
+            margin-left: auto;
+            color: var(--gray);
+            font-size: 1.2rem;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .benefit-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .benefit-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .level-1 .benefit-card:hover { border-color: var(--secondary); }
+        .level-2 .benefit-card:hover { border-color: var(--primary-light); }
+        .level-3 .benefit-card:hover { border-color: var(--accent); }
+        .level-4 .benefit-card:hover { border-color: var(--purple); }
+
+        .benefit-card .card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .benefit-card h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .benefit-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .benefit-card li {
+            font-size: 0.82rem;
+            color: var(--gray);
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .level-1 .benefit-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--secondary);
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        .level-2 .benefit-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--primary-light);
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        .level-3 .benefit-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        .level-4 .benefit-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--purple);
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        .tools-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .tool-tag {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--light);
+        }
+
+        .level-1 .tool-tag { border-color: rgba(16, 185, 129, 0.3); color: var(--secondary); }
+        .level-2 .tool-tag { border-color: rgba(59, 130, 246, 0.3); color: var(--primary-light); }
+        .level-3 .tool-tag { border-color: rgba(245, 158, 11, 0.3); color: var(--accent); }
+        .level-4 .tool-tag { border-color: rgba(139, 92, 246, 0.3); color: var(--purple); }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        /* Flow Section */
+        .flow-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .flow-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--primary-light);
+        }
+
+        .flow-steps {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .flow-step .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .flow-step:nth-child(1) .step-num { background: var(--secondary); }
+        .flow-step:nth-child(3) .step-num { background: var(--primary); }
+        .flow-step:nth-child(5) .step-num { background: var(--accent); }
+        .flow-step:nth-child(7) .step-num { background: var(--purple); }
+
+        .flow-arrow {
+            color: var(--gray);
+            font-size: 1.2rem;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .comparison-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--primary-light);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+
+        .comparison-table th {
+            color: var(--light);
+            font-weight: 600;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .comparison-table td {
+            color: var(--gray);
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .comparison-table .level-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .comparison-table .dot-green { background: var(--secondary); }
+        .comparison-table .dot-blue { background: var(--primary); }
+        .comparison-table .dot-amber { background: var(--accent); }
+        .comparison-table .dot-purple { background: var(--purple); }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--gray);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        .footer a {
+            color: var(--primary-light);
+            text-decoration: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .pyramid-shape .level-label {
+                font-size: 0.85rem;
+            }
+
+            .pyramid-shape .level-sub {
+                font-size: 0.7rem;
+            }
+
+            .level-1 .pyramid-shape { max-width: 100%; }
+            .level-2 .pyramid-shape { width: 90%; max-width: 100%; }
+            .level-3 .pyramid-shape { width: 75%; max-width: 100%; }
+            .level-4 .pyramid-shape { width: 60%; max-width: 100%; }
+
+            .flow-steps {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Shift Left Test Approach</h1>
+            <p class="subtitle">A proactive testing strategy that moves quality assurance earlier in the development lifecycle — catching defects when they are cheapest to fix</p>
+        </header>
+
+        <div class="intro-banner">
+            <h2>What is Shift Left Testing?</h2>
+            <p>
+                Shift-left testing is a practice where testing starts <span class="highlight">early in the software development lifecycle</span> instead of waiting until the end.
+                It moves testing tasks closer to the design and development phases to find and fix issues early — reducing bugs, saving time, and lowering redevelopment costs.
+                Our platform implements a <span class="highlight">4-tier testing pyramid</span> that automates quality at every layer.
+            </p>
+            <div class="key-points">
+                <div class="key-point"><span class="dot green"></span> Early Defect Detection</div>
+                <div class="key-point"><span class="dot blue"></span> Reduced Costs</div>
+                <div class="key-point"><span class="dot amber"></span> Faster Feedback Loops</div>
+                <div class="key-point"><span class="dot purple"></span> Better Team Collaboration</div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Testing Tiers</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">70%</div>
+                <div class="stat-label">Defects Caught Early</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">10x</div>
+                <div class="stat-label">Cheaper to Fix Early</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">100%</div>
+                <div class="stat-label">Automated in CI/CD</div>
+            </div>
+        </div>
+
+        <!-- Pyramid -->
+        <section class="pyramid-section">
+            <div class="pyramid-wrapper">
+
+                <!-- Level 4: Top - Orkestra E2E UAT -->
+                <div class="pyramid-level level-4" onclick="toggleLevel(this)">
+                    <div class="pyramid-shape">
+                        <span class="level-label">Orkestra E2E UAT</span>
+                        <span class="level-sub">End-to-End User Acceptance Testing</span>
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="level-content" id="content-4">
+                    <div class="content-inner">
+                        <div class="content-header">
+                            <span class="badge">Level 4 — Top of Pyramid</span>
+                            <h3>Orkestra E2E UAT</h3>
+                            <span class="arrow-right">→</span>
+                        </div>
+                        <div class="benefits-grid">
+                            <div class="benefit-card">
+                                <div class="card-icon">🎯</div>
+                                <h4>Business Validation</h4>
+                                <ul>
+                                    <li>Validates complete business workflows end-to-end</li>
+                                    <li>Ensures real user scenarios work as expected</li>
+                                    <li>Confirms regulatory compliance for banking events</li>
+                                    <li>Verifies data flows across all downstream systems</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">🔍</div>
+                                <h4>Full Stack Coverage</h4>
+                                <ul>
+                                    <li>Tests entire application stack from UI to database</li>
+                                    <li>Validates Kafka event propagation end-to-end</li>
+                                    <li>Checks Redis cache consistency post-event</li>
+                                    <li>Ensures REST API responses match expected state</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">🛡️</div>
+                                <h4>Risk Mitigation</h4>
+                                <ul>
+                                    <li>Catches integration issues missed by lower tiers</li>
+                                    <li>Validates cross-service data contracts</li>
+                                    <li>Tests rollback and error recovery scenarios</li>
+                                    <li>Provides audit evidence for compliance</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">📊</div>
+                                <h4>Certification Reports</h4>
+                                <ul>
+                                    <li>Generates evidence artifacts for every test run</li>
+                                    <li>Produces HTML, JSON, and JUnit XML reports</li>
+                                    <li>Captures Kafka offsets, DB rows, REST responses</li>
+                                    <li>Creates audit trail for regulatory review</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="tools-row">
+                            <span class="tool-tag">Orkestra Platform</span>
+                            <span class="tool-tag">Docker Compose</span>
+                            <span class="tool-tag">GitLab CI/CD</span>
+                            <span class="tool-tag">Kafka Consumer</span>
+                            <span class="tool-tag">REST Validator</span>
+                            <span class="tool-tag">DB Assert Engine</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="connector"></div>
+
+                <!-- Level 3: Integration Testing -->
+                <div class="pyramid-level level-3" onclick="toggleLevel(this)">
+                    <div class="pyramid-shape">
+                        <span class="level-label">Integration Testing</span>
+                        <span class="level-sub">GitLab Docker Compose — Front to Back</span>
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="level-content" id="content-3">
+                    <div class="content-inner">
+                        <div class="content-header">
+                            <span class="badge">Level 3</span>
+                            <h3>Integration Testing — Front to Back</h3>
+                            <span class="arrow-right">→</span>
+                        </div>
+                        <div class="benefits-grid">
+                            <div class="benefit-card">
+                                <div class="card-icon">🔗</div>
+                                <h4>Service Communication</h4>
+                                <ul>
+                                    <li>Validates Kafka producer-consumer contracts</li>
+                                    <li>Tests REST API endpoint integration between services</li>
+                                    <li>Verifies database read/write operations across modules</li>
+                                    <li>Ensures Redis cache invalidation works correctly</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">🐳</div>
+                                <h4>Containerized Environment</h4>
+                                <ul>
+                                    <li>Spins up full stack via Docker Compose</li>
+                                    <li>Isolated environment per test run — no conflicts</li>
+                                    <li>Mirrors production topology for realistic testing</li>
+                                    <li>Automatic teardown leaves no residual state</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">⚡</div>
+                                <h4>CI/CD Pipeline Integration</h4>
+                                <ul>
+                                    <li>Runs automatically on every Git commit</li>
+                                    <li>9-stage pipeline: build → compose → health → validate → report</li>
+                                    <li>Blocks deployment if integration tests fail</li>
+                                    <li>Provides fast feedback within minutes</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">🔄</div>
+                                <h4>Data Flow Validation</h4>
+                                <ul>
+                                    <li>Tracks event from ingestion through processing to storage</li>
+                                    <li>Validates PostgreSQL row mutations after event consumption</li>
+                                    <li>Checks Redis key updates and TTL behavior</li>
+                                    <li>Confirms REST API returns correct derived data</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="tools-row">
+                            <span class="tool-tag">Docker Compose</span>
+                            <span class="tool-tag">GitLab CI/CD</span>
+                            <span class="tool-tag">PostgreSQL</span>
+                            <span class="tool-tag">Kafka</span>
+                            <span class="tool-tag">Redis</span>
+                            <span class="tool-tag">Spring Services</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="connector"></div>
+
+                <!-- Level 2: Component Testing -->
+                <div class="pyramid-level level-2" onclick="toggleLevel(this)">
+                    <div class="pyramid-shape">
+                        <span class="level-label">Component Testing</span>
+                        <span class="level-sub">Test Containers — Embedded Kafka</span>
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="level-content" id="content-2">
+                    <div class="content-inner">
+                        <div class="content-header">
+                            <span class="badge">Level 2</span>
+                            <h3>Component Testing — Test Containers</h3>
+                            <span class="arrow-right">→</span>
+                        </div>
+                        <div class="benefits-grid">
+                            <div class="benefit-card">
+                                <div class="card-icon">📦</div>
+                                <h4>Isolated Components</h4>
+                                <ul>
+                                    <li>Tests each service in isolation with real dependencies</li>
+                                    <li>Embedded Kafka for message-driven component tests</li>
+                                    <li>Test Containers spin up lightweight DB instances</li>
+                                    <li>No shared state between test runs</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">🧪</div>
+                                <h4>Realistic Dependencies</h4>
+                                <ul>
+                                    <li>Uses actual Kafka broker (not mocks) for reliability</li>
+                                    <li>Real PostgreSQL instances for data layer testing</li>
+                                    <li>Embedded Redis for cache behavior validation</li>
+                                    <li>Catches issues mocks would miss</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">🚀</div>
+                                <h4>Fast Feedback</h4>
+                                <ul>
+                                    <li>Runs in seconds — no full stack startup required</li>
+                                    <li>Developers get immediate feedback on changes</li>
+                                    <li>Parallel execution across multiple components</li>
+                                    <li>Identifies broken contracts before integration</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">🔧</div>
+                                <h4>Developer Productivity</h4>
+                                <ul>
+                                    <li>Write tests alongside code in same IDE</li>
+                                    <li>TestContainers library for Java/JUnit integration</li>
+                                    <li>Debug failing tests with full container logs</li>
+                                    <li>Shift-left starts at the developer workstation</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="tools-row">
+                            <span class="tool-tag">TestContainers</span>
+                            <span class="tool-tag">Embedded Kafka</span>
+                            <span class="tool-tag">JUnit 5</span>
+                            <span class="tool-tag">Spring Boot Test</span>
+                            <span class="tool-tag">Docker</span>
+                            <span class="tool-tag">Embedded PostgreSQL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="connector"></div>
+
+                <!-- Level 1: Bottom - Unit Testing -->
+                <div class="pyramid-level level-1" onclick="toggleLevel(this)">
+                    <div class="pyramid-shape">
+                        <span class="level-label">Unit Testing By Dev Team</span>
+                        <span class="level-sub">JUnit / Sonar — Foundation of Quality</span>
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="level-content" id="content-1">
+                    <div class="content-inner">
+                        <div class="content-header">
+                            <span class="badge">Level 1 — Foundation</span>
+                            <h3>Unit Testing — JUnit / Sonar</h3>
+                            <span class="arrow-right">→</span>
+                        </div>
+                        <div class="benefits-grid">
+                            <div class="benefit-card">
+                                <div class="card-icon">⚡</div>
+                                <h4>Fastest Feedback</h4>
+                                <ul>
+                                    <li>Runs in milliseconds — instant developer feedback</li>
+                                    <li>Tests individual methods and classes in isolation</li>
+                                    <li>Identifies bugs at the earliest possible stage</li>
+                                    <li>Enables confident refactoring with safety net</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">💰</div>
+                                <h4>Cost Effective</h4>
+                                <ul>
+                                    <li>Cheapest layer to find and fix defects</li>
+                                    <li>Bug fix cost increases 10x per layer moved up</li>
+                                    <li>Reduces expensive integration and UAT rework</li>
+                                    <li>Maximizes ROI on testing investment</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">📏</div>
+                                <h4>Code Quality Gates</h4>
+                                <ul>
+                                    <li>SonarQube enforces coverage thresholds</li>
+                                    <li>Detects code smells, bugs, and vulnerabilities</li>
+                                    <li>Maintains technical debt at manageable levels</li>
+                                    <li>Blocks merge if quality gates fail</li>
+                                </ul>
+                            </div>
+                            <div class="benefit-card">
+                                <div class="card-icon">🧩</div>
+                                <h4>Design Improvement</h4>
+                                <ul>
+                                    <li>Encourages modular, loosely-coupled code</li>
+                                    <li>Promotes single responsibility principle</li>
+                                    <li>Makes code easier to understand and maintain</li>
+                                    <li>Serves as living documentation for codebase</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="tools-row">
+                            <span class="tool-tag">JUnit 5</span>
+                            <span class="tool-tag">Mockito</span>
+                            <span class="tool-tag">SonarQube</span>
+                            <span class="tool-tag">JaCoCo</span>
+                            <span class="tool-tag">AssertJ</span>
+                            <span class="tool-tag">Spring Boot Test</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Testing Flow -->
+        <section class="flow-section">
+            <div class="flow-title">How Testing Flows in Our Platform</div>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <span class="step-num">1</span>
+                    <span>Dev writes code + unit tests</span>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <span class="step-num">2</span>
+                    <span>Component tests with TestContainers</span>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <span class="step-num">3</span>
+                    <span>Integration tests in Docker Compose</span>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <span class="step-num">4</span>
+                    <span>Orkestra E2E UAT + Certification</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Table -->
+        <section class="comparison-section">
+            <div class="comparison-title">Testing Levels at a Glance</div>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Level</th>
+                        <th>Scope</th>
+                        <th>Speed</th>
+                        <th>Cost to Fix</th>
+                        <th>Tools</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="level-dot dot-green"></span>Unit Testing</td>
+                        <td>Individual methods/classes</td>
+                        <td>Milliseconds</td>
+                        <td>Lowest</td>
+                        <td>JUnit, Mockito, Sonar</td>
+                    </tr>
+                    <tr>
+                        <td><span class="level-dot dot-blue"></span>Component Testing</td>
+                        <td>Single service + deps</td>
+                        <td>Seconds</td>
+                        <td>Low</td>
+                        <td>TestContainers, Embedded Kafka</td>
+                    </tr>
+                    <tr>
+                        <td><span class="level-dot dot-amber"></span>Integration Testing</td>
+                        <td>Multi-service stack</td>
+                        <td>Minutes</td>
+                        <td>Medium</td>
+                        <td>Docker Compose, GitLab CI</td>
+                    </tr>
+                    <tr>
+                        <td><span class="level-dot dot-purple"></span>E2E UAT</td>
+                        <td>Full business workflow</td>
+                        <td>Minutes</td>
+                        <td>Highest</td>
+                        <td>Orkestra, REST/DB/Kafka Assert</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <footer class="footer">
+            <p>Enterprise Event Certification Platform — Shift Left Test Approach</p>
+            <p style="margin-top: 8px;">Reference: <a href="https://www.browserstack.com/guide/what-is-shift-left-testing" target="_blank">BrowserStack — What is Shift Left Testing</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleLevel(element) {
+            const level = element.classList.contains('level-1') ? '1' :
+                          element.classList.contains('level-2') ? '2' :
+                          element.classList.contains('level-3') ? '3' : '4';
+            const content = document.getElementById('content-' + level);
+
+            // Close all other levels
+            document.querySelectorAll('.pyramid-level').forEach(lvl => {
+                if (lvl !== element) {
+                    lvl.classList.remove('expanded');
+                }
+            });
+            document.querySelectorAll('.level-content').forEach(c => {
+                if (c !== content) {
+                    c.classList.remove('open');
+                }
+            });
+
+            // Toggle current
+            element.classList.toggle('expanded');
+            content.classList.toggle('open');
+        }
+
+        // Animate on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.pyramid-level').forEach(level => {
+            level.style.opacity = '0';
+            level.style.transform = 'translateY(20px)';
+            level.style.transition = 'all 0.5s ease';
+            observer.observe(level);
+        });
+    </script>
+</body>
+</html>

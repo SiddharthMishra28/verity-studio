@@ -1,0 +1,19 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "NOTIFICATION_FAILED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "notification-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "notificationId": "${{UUID}}",
+    "recipientId": "${{customerId}}",
+    "channel": "${{faker.helpers.arrayElement(['email','sms','push'])}}",
+    "template": "order_confirmation",
+    "status": "FAILED",
+    "errorCode": "${{faker.helpers.arrayElement(['BOUNCED','INVALID_ADDRESS','RATE_LIMITED','PROVIDER_ERROR'])}}",
+    "errorMessage": "Notification delivery failed",
+    "failedAt": "${{NOW}}",
+    "retryCount": "${{RANDOMINT:0:3}}"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "eventId": "${{eventId}}",
+  "eventType": "CUSTOMER_CREATED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "customer-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "customerId": "${{UUID}}",
+    "firstName": "${{faker.person.firstName}}",
+    "lastName": "${{faker.person.lastName}}",
+    "email": "${{faker.internet.email}}",
+    "phone": "${{faker.phone.number}}",
+    "dateOfBirth": "${{faker.date.birthdate}}",
+    "address": {
+      "street": "${{faker.location.streetAddress}}",
+      "city": "${{faker.location.city}}",
+      "state": "${{faker.location.state}}",
+      "zipCode": "${{faker.location.zipCode}}",
+      "country": "${{faker.location.countryCode}}"
+    },
+    "status": "ACTIVE",
+    "createdAt": "${{NOW}}",
+    "metadata": {
+      "channel": "web",
+      "campaign": "${{faker.word.noun}}",
+      "referralCode": "${{RANDOMSTRING:8}}"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "CUSTOMER_DELETED",
+  "timestamp": "${{NOW}}",
+  "version": "1.0.0",
+  "source": "customer-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "customerId": "${{customerId}}",
+    "deletionType": "soft",
+    "reason": "customer_request",
+    "deletedBy": "${{faker.internet.username}}",
+    "deletedAt": "${{NOW}}",
+    "retentionDays": 30
+  }
+}

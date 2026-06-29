@@ -1,0 +1,42 @@
+[
+  {
+    "id": "customer-producer",
+    "name": "Customer Producer",
+    "icon": "user",
+    "description": "Produces customer lifecycle events including creation, updates, and deletion",
+    "kafkaTopic": "customer-events",
+    "supportedEvents": ["customer-created", "customer-updated", "customer-deleted"]
+  },
+  {
+    "id": "order-producer",
+    "name": "Order Producer",
+    "icon": "shopping-cart",
+    "description": "Produces order processing events for the e-commerce pipeline",
+    "kafkaTopic": "order-events",
+    "supportedEvents": ["order-placed", "order-confirmed", "order-shipped", "order-delivered"]
+  },
+  {
+    "id": "payment-producer",
+    "name": "Payment Producer",
+    "icon": "credit-card",
+    "description": "Produces payment processing and refund events",
+    "kafkaTopic": "payment-events",
+    "supportedEvents": ["payment-processed", "payment-failed", "refund-initiated"]
+  },
+  {
+    "id": "inventory-producer",
+    "name": "Inventory Producer",
+    "icon": "package",
+    "description": "Produces inventory level change events across warehouses",
+    "kafkaTopic": "inventory-events",
+    "supportedEvents": ["stock-updated", "low-stock-alert", "restock-completed"]
+  },
+  {
+    "id": "notification-producer",
+    "name": "Notification Producer",
+    "icon": "bell",
+    "description": "Produces notification dispatch events for email, SMS, and push channels",
+    "kafkaTopic": "notification-events",
+    "supportedEvents": ["notification-sent", "notification-failed", "notification-bounced"]
+  }
+]

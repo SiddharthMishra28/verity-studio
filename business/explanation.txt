@@ -1,0 +1,958 @@
+Given your previous architecture discussions, I think you're converging on something much larger than just a test framework.
+
+You're effectively building an **Enterprise Event Certification Platform (Shift-Left Platform)** where every commit can deploy an isolated production-like environment, inject synthetic traffic, certify event propagation, validate downstream state, and generate evidence.
+
+I would design it almost like a mini cloud platform.
+
+---
+
+# Overall Architecture
+
+```
+                           NextJS GitLab Pages
+                                   │
+                Event Designer + Scenario Builder
+                                   │
+                     GitLab REST Pipeline Trigger
+                                   │
+───────────────────────────────────────────────────────────────
+
+                 GitLab CI/CD Pipeline
+
+       docker compose up (Entire Application)
+
+ ┌─────────────────────────────────────────────────────┐
+ │ Infrastructure                                      │
+ │                                                     │
+ │ PostgreSQL                                          │
+ │ Kafka                                               │
+ │ Zookeeper                                           │
+ │ Redis                                                │
+ │ Spring Consumer Service                             │
+ │ Spring REST API Service                             │
+ │ Producer Framework                                  │
+ │ REST Validation Framework                           │
+ │ Report Generator                                    │
+ └─────────────────────────────────────────────────────┘
+
+                │
+                ▼
+
+      Synthetic Event Injection
+
+                │
+
+          Kafka Topics
+
+                │
+
+      Spring Consumer Services
+
+                │
+
+     Postgres + Redis Persistence
+
+                │
+
+      REST API Validation
+
+                │
+
+      Certification Report
+```
+
+This becomes your production certification engine.
+
+---
+
+# Phase 1 — Infrastructure Foundation (Already Done)
+
+Deliverable
+
+```
+docker-compose.yml
+
+postgres
+
+redis
+
+zookeeper
+
+kafka
+
+consumer-service
+
+api-service
+```
+
+Goals
+
+Everything starts inside GitLab.
+
+Everything shares one Docker network.
+
+No Kubernetes.
+
+No Helm.
+
+No cloud dependency.
+
+Every pipeline is a fresh environment.
+
+---
+
+# Phase 2 — Containerize Spring Services
+
+Current
+
+```
+consumer
+
+api
+```
+
+Need
+
+Each service should expose
+
+```
+Health
+
+Readiness
+
+Metrics
+
+Logs
+
+Debug mode
+```
+
+Dockerfile
+
+```
+Gradle Build
+
+↓
+
+Jar
+
+↓
+
+Slim Runtime Image
+
+↓
+
+docker-compose
+```
+
+Configuration should be fully external
+
+```
+SPRING_PROFILES_ACTIVE
+
+POSTGRES_URL
+
+KAFKA_BOOTSTRAP
+
+REDIS_HOST
+
+LOG_LEVEL
+```
+
+No hardcoded configuration.
+
+---
+
+# Phase 3 — Producer Framework
+
+This is much larger than a Kafka producer.
+
+It should become a reusable SDK.
+
+Example
+
+```
+ProducerEngine
+
+↓
+
+Scenario
+
+↓
+
+Random Data Expansion
+
+↓
+
+Schema Validation
+
+↓
+
+Kafka Publish
+
+↓
+
+Publish Report
+```
+
+Example
+
+```
+POST /publish
+
+{
+  producer:"payments",
+
+  event:"PaymentCreated",
+
+  payload:{
+      ...
+  }
+}
+```
+
+---
+
+## Internal Components
+
+```
+Producer Controller
+
+↓
+
+Producer Registry
+
+↓
+
+Event Registry
+
+↓
+
+Template Engine
+
+↓
+
+Expression Engine
+
+↓
+
+Schema Validator
+
+↓
+
+Kafka Publisher
+```
+
+---
+
+## Producer Registry
+
+```
+payments
+
+orders
+
+accounts
+
+customers
+
+portfolio
+
+pricing
+
+settlement
+```
+
+---
+
+Each producer contains
+
+```
+Events
+
+Topic
+
+Headers
+
+Schema
+
+Templates
+
+Validators
+```
+
+Example
+
+```
+payments
+
+    PaymentCreated
+
+    PaymentUpdated
+
+    PaymentCancelled
+
+    PaymentSettled
+```
+
+---
+
+# Phase 4 — Event Template Library
+
+Never handwrite JSON repeatedly.
+
+Instead
+
+```
+templates/
+
+    payments/
+
+         PaymentCreated.json
+
+         PaymentCancelled.json
+
+         PaymentSettled.json
+
+    accounts/
+
+    customers/
+```
+
+Each template
+
+```
+{
+   "accountId":"${{UUID}}",
+
+   "paymentId":"${{UUID}}",
+
+   "amount":"${{RANDOMINT:5}}",
+
+   "currency":"USD",
+
+   "timestamp":"${{NOW}}"
+}
+```
+
+---
+
+# Phase 5 — Expression Engine
+
+This becomes one of the most valuable components.
+
+Examples
+
+```
+${{UUID}}
+
+${{NOW}}
+
+${{TODAY}}
+
+${{RANDOMINT:10}}
+
+${{FIRSTNAME}}
+
+${{LASTNAME}}
+
+${{CITY}}
+
+${{EMAIL}}
+
+${{IBAN}}
+
+${{ACCOUNT}}
+
+${{BOOLEAN}}
+
+${{ENUM:A,B,C}}
+
+${{CHOICE:Visa,Master}}
+
+${{DATE:+5}}
+
+${{DATE:-2}}
+
+${{AMOUNT:1000,5000}}
+
+${{GUID}}
+
+${{POSTCODE}}
+
+${{PHONE}}
+
+${{NULL}}
+
+${{EMPTY}}
+```
+
+Eventually
+
+```
+${{SQL:select account from accounts}}
+
+${{REST:/customer}}
+
+${{FILE:data.csv}}
+
+${{CSV:accounts.csv}}
+
+${{REDIS:key}}
+
+${{ENV:USERNAME}}
+```
+
+---
+
+# Phase 6 — Kafka Publisher
+
+Support
+
+```
+Headers
+
+Keys
+
+Partitions
+
+Retries
+
+Compression
+
+Delay
+
+Batch publishing
+
+Transactions
+```
+
+Example
+
+```
+Publish
+
+1000 events
+
+10 threads
+
+200 TPS
+```
+
+Useful for performance testing.
+
+---
+
+# Phase 7 — Consumer Validation Framework
+
+After publishing
+
+Need to verify
+
+```
+Kafka Consumed?
+
+↓
+
+Consumer Success?
+
+↓
+
+DB Updated?
+
+↓
+
+Redis Updated?
+
+↓
+
+REST API Updated?
+
+↓
+
+Business Rules Passed?
+```
+
+This is certification.
+
+---
+
+Framework
+
+```
+Validation Step
+
+↓
+
+Database Query
+
+↓
+
+REST Query
+
+↓
+
+Redis Query
+
+↓
+
+Assertions
+
+↓
+
+Evidence
+```
+
+---
+
+# Phase 8 — REST Validation Framework
+
+This is another independent container.
+
+Example
+
+```
+Validation Scenario
+
+↓
+
+Authentication
+
+↓
+
+Invoke REST
+
+↓
+
+Capture Response
+
+↓
+
+Assert JSON
+
+↓
+
+Generate Report
+```
+
+Support
+
+```
+JWT
+
+OAuth
+
+API Key
+
+Mutual TLS
+
+Headers
+
+Cookies
+```
+
+---
+
+Assertions
+
+```
+Equals
+
+Contains
+
+Regex
+
+Exists
+
+JSONPath
+
+Array Count
+
+Null
+
+Date
+
+Range
+
+Schema
+```
+
+---
+
+# Phase 9 — Scenario Engine
+
+Instead of individual tests
+
+Support
+
+```
+Scenario
+
+↓
+
+Step1
+
+↓
+
+Step2
+
+↓
+
+Step3
+
+↓
+
+Validation
+
+↓
+
+Cleanup
+```
+
+Example
+
+```
+Create Customer
+
+↓
+
+Create Account
+
+↓
+
+Deposit Money
+
+↓
+
+Transfer
+
+↓
+
+Validate Balance
+
+↓
+
+Validate Transaction
+
+↓
+
+Validate Kafka
+
+↓
+
+Validate REST
+```
+
+Now you're testing complete business flows.
+
+---
+
+# Phase 10 — GitLab Pipeline Orchestration
+
+Pipeline
+
+```
+User clicks
+
+↓
+
+Pipeline Trigger
+
+↓
+
+Checkout
+
+↓
+
+docker compose up
+
+↓
+
+Wait Ready
+
+↓
+
+Publish Events
+
+↓
+
+Consumer Executes
+
+↓
+
+Validation
+
+↓
+
+Generate Reports
+
+↓
+
+Artifacts
+
+↓
+
+Destroy Containers
+```
+
+Pipeline stages
+
+```
+prepare
+
+build
+
+compose-up
+
+healthcheck
+
+publish-events
+
+validate-db
+
+validate-rest
+
+generate-report
+
+cleanup
+```
+
+---
+
+# Phase 11 — NextJS GitLab Pages Portal
+
+This becomes your Test Portal.
+
+Home
+
+```
+Producer
+
+↓
+
+Event
+
+↓
+
+JSON Template
+
+↓
+
+Variables
+
+↓
+
+Run
+```
+
+Workflow
+
+```
+Select Producer
+
+↓
+
+Select Event
+
+↓
+
+Load Template
+
+↓
+
+Edit JSON
+
+↓
+
+Run
+
+↓
+
+GitLab Pipeline
+
+↓
+
+Pipeline ID
+
+↓
+
+Live Logs
+
+↓
+
+Report
+```
+
+---
+
+Pages
+
+```
+Dashboard
+
+Scenario Library
+
+Producer Explorer
+
+Template Editor
+
+Random Data Functions
+
+Pipeline History
+
+Reports
+
+Settings
+```
+
+---
+
+# Phase 12 — Metadata Repository
+
+Store
+
+```
+Producer
+
+Events
+
+Kafka Topics
+
+Headers
+
+Schemas
+
+Templates
+
+REST APIs
+
+SQL Queries
+
+Assertions
+```
+
+Suggested directory layout:
+
+```
+metadata/
+
+   producers.yaml
+
+   topics.yaml
+
+   events.yaml
+
+   templates/
+
+   assertions/
+
+   scenarios/
+
+   sql/
+
+   apis/
+```
+
+This keeps the platform data-driven.
+
+---
+
+# Phase 13 — Reporting
+
+Generate
+
+```
+HTML
+
+JSON
+
+JUnit XML
+
+CSV
+
+PDF
+```
+
+Evidence should include
+
+```
+Published Event
+
+Kafka Offset
+
+Consumer Log
+
+Database Rows
+
+REST Response
+
+Assertions
+
+Execution Time
+
+Pipeline ID
+
+Git Commit
+
+Branch
+```
+
+---
+
+# Phase 14 — Future AI Layer
+
+Once everything above is stable, add AI capabilities:
+
+* Generate event templates from Kafka schemas or API specifications.
+* Suggest edge-case and negative test scenarios automatically.
+* Convert natural language ("Test payment reversal with an invalid account") into executable scenarios.
+* Detect flaky validations and recommend stronger assertions.
+* Analyze certification failures and identify likely root causes across Kafka, database, and REST layers.
+
+---
+
+# Suggested Repository Structure
+
+```
+shift-left-platform/
+
+├── infrastructure/
+│   ├── docker-compose.yml
+│   ├── postgres/
+│   ├── kafka/
+│   └── redis/
+│
+├── services/
+│   ├── consumer-service/
+│   ├── api-service/
+│   ├── producer-framework/
+│   ├── validation-framework/
+│   └── reporting-service/
+│
+├── metadata/
+│   ├── producers/
+│   ├── templates/
+│   ├── scenarios/
+│   ├── assertions/
+│   ├── sql/
+│   └── api/
+│
+├── sdk/
+│   ├── expression-engine/
+│   ├── kafka-sdk/
+│   ├── validation-sdk/
+│   └── reporting-sdk/
+│
+├── ui/
+│   └── nextjs-gitlab-pages/
+│
+├── gitlab/
+│   ├── pipelines/
+│   └── scripts/
+│
+└── docs/
+```
+
+## End-State Vision
+
+The resulting platform is more than a collection of test utilities—it becomes an **enterprise-quality Event Certification Platform**. A tester, developer, or QA engineer can select a business scenario in the web UI, edit a generated event template with dynamic expressions, trigger a GitLab pipeline, have an isolated Docker Compose environment spin up the complete application stack, inject synthetic Kafka events, validate persistence and downstream REST APIs, and receive a complete certification report with evidence artifacts. Because every component is metadata-driven (templates, scenarios, assertions, SQL, APIs), new event types and applications can be onboarded with minimal code, making the platform scalable across many microservices and domains while remaining lightweight enough to run entirely within GitLab CI without requiring Kubernetes.

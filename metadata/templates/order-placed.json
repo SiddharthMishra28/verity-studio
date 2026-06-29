@@ -1,0 +1,33 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "ORDER_PLACED",
+  "timestamp": "${{NOW}}",
+  "version": "1.2.0",
+  "source": "order-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "orderId": "${{UUID}}",
+    "customerId": "${{customerId}}",
+    "items": [
+      {
+        "productId": "${{UUID}}",
+        "name": "${{faker.commerce.productName}}",
+        "quantity": "${{RANDOMINT:1:10}}",
+        "unitPrice": "${{faker.commerce.price}}",
+        "totalPrice": "${{faker.commerce.price}}"
+      }
+    ],
+    "totalAmount": "${{faker.commerce.price}}",
+    "currency": "USD",
+    "shippingAddress": {
+      "street": "${{faker.location.streetAddress}}",
+      "city": "${{faker.location.city}}",
+      "state": "${{faker.location.state}}",
+      "zipCode": "${{faker.location.zipCode}}",
+      "country": "${{faker.location.countryCode}}"
+    },
+    "paymentMethod": "credit_card",
+    "status": "PLACED",
+    "placedAt": "${{NOW}}"
+  }
+}

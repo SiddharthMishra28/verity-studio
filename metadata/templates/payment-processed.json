@@ -1,0 +1,20 @@
+{
+  "eventId": "${{UUID}}",
+  "eventType": "PAYMENT_PROCESSED",
+  "timestamp": "${{NOW}}",
+  "version": "1.3.0",
+  "source": "payment-service",
+  "correlationId": "${{UUID}}",
+  "data": {
+    "paymentId": "${{UUID}}",
+    "orderId": "${{orderId}}",
+    "customerId": "${{customerId}}",
+    "amount": "${{faker.commerce.price}}",
+    "currency": "USD",
+    "method": "credit_card",
+    "cardLast4": "${{RANDOMINT:1000:9999}}",
+    "status": "COMPLETED",
+    "processedAt": "${{NOW}}",
+    "authorizationCode": "${{RANDOMSTRING:8}}"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "flowId": "data-in",
+  "squashTestId": "LEGACY-001",
+  "squashTestCase": "Legacy format example — still importable",
+  "producerId": "customer-producer",
+  "eventId": "customer-created",
+  "template": "{\n  \"eventId\": \"${{UUID}}\",\n  \"eventType\": \"CUSTOMER_CREATED\",\n  \"data\": {\n    \"customerId\": \"${{UUID}}\",\n    \"email\": \"${{faker.internet.email}}\",\n    \"firstName\": \"${{faker.person.firstName}}\",\n    \"lastName\": \"${{faker.person.lastName}}\"\n  }\n}",
+  "assertions": [
+    {
+      "id": "legacy-assert-1",
+      "type": "database",
+      "table": "customers",
+      "column": "id",
+      "operator": "Exists",
+      "expectedValue": ""
+    },
+    {
+      "id": "legacy-assert-2",
+      "type": "database",
+      "table": "customers",
+      "column": "email",
+      "operator": "Not Null",
+      "expectedValue": ""
+    }
+  ],
+  "pipelineConfig": {
+    "environment": "staging",
+    "branch": "main",
+    "executionName": "legacy-import-test",
+    "timeout": 300,
+    "enableProducer": true,
+    "enableDbValidation": true,
+    "enableRestValidation": false,
+    "enableLogCollection": true,
+    "apiEndpoint": "/api/v1",
+    "variables": {}
+  }
+}

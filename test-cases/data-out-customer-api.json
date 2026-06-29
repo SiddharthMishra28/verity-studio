@@ -1,0 +1,133 @@
+{
+  "$schema": "./flow-schema.json",
+  "$version": "1.0.0",
+  "metadata": {
+    "flowType": "data-out-rest",
+    "squashTestId": "SQASH-3003",
+    "squashTestCase": "TC-CUST-API-010: Verify customer REST API response matches database state",
+    "exportedAt": "2024-06-15T16:00:00.000Z",
+    "exportedBy": "Verity Studio",
+    "tags": ["api-validation", "customer", "data-integrity"]
+  },
+  "validation": {
+    "type": "db-to-rest",
+    "assertions": [
+      {
+        "id": "map-customer-id",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "id",
+        "transform": "",
+        "jsonPath": "$.data.id",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-customer-email",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "email",
+        "transform": "LOWER",
+        "jsonPath": "$.data.email",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-customer-first-name",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "first_name",
+        "transform": "",
+        "jsonPath": "$.data.firstName",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-customer-last-name",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "last_name",
+        "transform": "",
+        "jsonPath": "$.data.lastName",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-customer-phone",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "phone",
+        "transform": "TRIM",
+        "jsonPath": "$.data.phone",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-customer-status",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "status",
+        "transform": "UPPER",
+        "jsonPath": "$.data.status",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-customer-created-date",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "created_at",
+        "transform": "ISO_DATE",
+        "jsonPath": "$.data.createdAt",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-order-count",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "order_count",
+        "transform": "ROUND:0",
+        "jsonPath": "$.data.orderCount",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-total-spent",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "total_spent",
+        "transform": "ROUND:2",
+        "jsonPath": "$.data.totalSpent",
+        "operator": "Equals",
+        "expectedValue": ""
+      },
+      {
+        "id": "map-loyalty-tier",
+        "type": "db-to-rest",
+        "table": "customers",
+        "column": "loyalty_tier",
+        "transform": "",
+        "jsonPath": "$.data.loyaltyTier",
+        "operator": "Contains",
+        "expectedValue": ""
+      }
+    ]
+  },
+  "pipeline": {
+    "environment": "staging",
+    "branch": "main",
+    "executionName": "customer-api-data-consistency",
+    "timeout": 300,
+    "apiEndpoint": "/api/v1/customers/{customerId}",
+    "stages": {
+      "producer": false,
+      "databaseValidation": false,
+      "restValidation": true,
+      "logCollection": true
+    },
+    "variables": {
+      "API_METHOD": "GET"
+    }
+  }
+}
